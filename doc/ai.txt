@@ -1,0 +1,60 @@
+# Riepilogo Tecnico – Add-on Home Assistant OS "Raspy SCSGate"
+
+## 1. Architettura del Progetto
+- **Repository Binari C++:** `https://github.com`
+  - Contiene gli eseguibili precompilati (`scsgate_x`, `scsgate_y`, `scsgate_z`, `scsmonitor`, `scsdiscover`, `scslog`, `scsfirmware`, `scstcp`) e le librerie dinamiche (`libeasysocket.so`, `libpaho-mqtt3c.so.1`, ecc.) divisi per architettura:
+    - `bin64/` -> ARM64 (`aarch64`, Raspberry Pi 3/4/5)
+    - `x86_64/` -> PC / Mini-PC (`amd64`)
+- **Repository Add-on HAOS:** `https://github.com` (versione attuale: **1.5.2**)
+  - Installabile su qualsiasi istanza Home Assistant OS aggiungendo l'URL in:
+    `Impostazioni > Applicazioni > Raccolta delle app > (⋮) Archivi digitali`.
+
+---
+
+## 2. Struttura del Repository Add-on (`raspy_scsgate_addon`)
+```text
+raspy_scsgate_addon/
+├── .gitattributes          # Forza fine riga Unix (LF) per .sh, Dockerfile e .yaml su Windows
+├── .gitignore              # Ignora file di sistema Windows/macOS e cloni locali
+├── README.md               # Documentazione principale su GitHub
+├── repository.yaml         # Metadati dello store per Home Assistant
+└── raspy_scsgate/
+    ├── config.yaml         # Definizione add-on, architetture (aarch64/amd64), schema opzioni e Ingress
+    ├── Dockerfile          # Immagine Debian Trixie Slim (glibc >= 2.38), ttyd, nano, jq, procps
+    ├── run.sh              # Script di avvio, gestione link seriale/scsconfig e Console Web
+    ├── DOCS.md             # Scheda "Documentazione" dentro Home Assistant
+    ├── CHANGELOG.md        # Scheda "Registro modifiche" dentro Home Assistant
+    ├── icon.png            # Icona 256x256 PNG dell'applicazione
+    └── translations/
+        ├── it.yaml         # Etichette e descrizioni interfaccia in italiano
+        └── en.yaml         # Etichette e descrizioni interfaccia in inglese
+```
+
+---
+
+## 3. Dettagli Tecnici e Soluzioni Implementate
+- **Base OS Container (`debian:trixie-slim`):** Necessaria perché i binari C++ richiedono `glibc >= 2.38` (non presente in Alpine Linux o Debian Bookworm).
+- **Rilevamento Multi-Architettura (`Dockerfile`):** Usa `uname -m` in fase di build per scaricare il binario corretto di `ttyd` (`1.7.7`) e copiare automaticamente `bin64` (`aarch64`) o `x86_64` (`amd64`) in `/app`, registrando le librerie `.so` tramite `/etc/ld.so.conf.d/scsgate.conf` e `ldconfig`.
+- **Gestione Porte Seriali (`config.yaml` + `run.sh`):**
+  - `porta_seriale: "device(subsystem=tty)"` rileva dinamicamente sia le UART GPIO (`/dev/ttyAMA0`, `/dev/ttyS0`) sia gli adattatori USB (`/dev/serial/by-id/...`).
+  - `run.sh` crea un symlink corto **`/tmp/scs_tty`** (12 caratteri) verso il dispositivo selezionato: questo mantiene i permessi assegnati dal Supervisor Docker ed evita lo sfondamento del buffer stringa nei binari C++ causato dai percorsi lunghi `by-id`.
+- **File di Configurazione `scsconfig`:**
+  - Viene salvato nella cartella persistente **`/config/scsconfig`** (mappata tramite `config:rw`).
+  - `run.sh` imposta `cd /config` ed esegue `ln -sf /config/scsconfig /app/scsconfig`, garantendo che i binari lo trovino sempre.
+- **Gestione Esecuzione e Tentativi:**
+  - Modalità **`dummy`** predefinita al primo avvio: lascia la porta seriale libera per i test manuali.
+  - Modalità **`scsgate_x` / `scsgate_y` / `scsgate_z`**: avvia `/usr/local/bin/start_gateway.sh` in background con `stdbuf -oL -eL` (output log istantaneo senza buffering), passando `-N/tmp/scs_tty -B<broker:porta> -U<utente> -P<password>` e limitando i riavvii automatici a **massimo 5 tentativi** in caso di errore o seriale scollegata.
+- **Console Web Integrata (Ingress porta `8099`):**
+  - Gestita da `ttyd -W -p 8099 bash` in ciclo continuo.
+  - Comandi rapidi preconfigurati in `/etc/bash.bashrc`:
+    - `scs-log` -> Visualizza `/tmp/scsgate.log` in tempo reale.
+    - `scs-stop` -> Arresta `start_gateway.sh` e l'eseguibile attivo liberando la porta seriale.
+    - `scs-start` -> Riavvia il gateway in background.
+  - Attivando **Mostra nella barra laterale** nella scheda *Informazioni* dell'app, la Console Web è accessibile e chiudibile con 1 solo clic dal menu laterale di Home Assistant.
+
+---
+
+## 4. Note Specifiche per Ambienti Virtuali / Hardware
+- **Raspberry Pi (HAOS su microSD/SSD):** Se si usa la porta GPIO UART (`/dev/ttyAMA0`), abilitare `enable_uart=1` e `dtoverlay=disable-bt` nel file `config.txt` della partizione di boot.
+- **Macchina Virtuale VMware (`x86_64`):** Impostare il controller USB della VM su **USB 2.0** (non USB 1.1) e collegare l'adattatore tramite `VM > Removable Devices > Connect (Disconnect from Host)`.
+- **Aggiornamenti del Repository GitHub:** Dopo un `git push` su GitHub, in Home Assistant andare su `Impostazioni > Applicazioni > Raccolta delle app > (⋮) Verifica aggiornamenti` per far comparire il pulsante **Aggiorna**.
