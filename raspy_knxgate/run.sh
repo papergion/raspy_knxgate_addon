@@ -41,7 +41,7 @@ EOF
 # Aggiunge gli alias e il messaggio di benvenuto senza espansione prematura
 cat << 'EOF' >> /etc/bash.bashrc
 alias knx-stop='pkill -f "start_gateway.sh"; pkill -f "/app/$KNX_EXE"; echo "Gateway fermato. Porta $KNX_PORT libera."'
-alias knx-start='if [ "$KNX_EXE" = "dummy" ]; then echo "Modalità dummy attiva: seleziona knxgate_x/y/z in Configurazione."; else pkill -f "start_gateway.sh" 2>/dev/null; pkill -f "/app/$KNX_EXE" 2>/dev/null; nohup /usr/local/bin/start_gateway.sh > /tmp/knxgate.log 2>&1 & echo "Gateway avviato in background."; fi'
+alias knx-start='if [ "$KNX_EXE" = "dummy" ]; then echo "Modalità dummy attiva: seleziona knxgate_x/y in Configurazione."; else pkill -f "start_gateway.sh" 2>/dev/null; pkill -f "/app/$KNX_EXE" 2>/dev/null; nohup /usr/local/bin/start_gateway.sh > /tmp/knxgate.log 2>&1 & echo "Gateway avviato in background."; fi'
 alias knx-log='tail -n 30 -f /tmp/knxgate.log'
 
 echo "=========================================================="

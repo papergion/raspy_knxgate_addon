@@ -9,7 +9,7 @@ I binari C++ utilizzati da questa app provengono dal repository [papergion/raspy
 ## Caratteristiche principali
 
 - **Esecuzione nativa in Home Assistant OS** (architetture `aarch64` per Raspberry Pi 3/4/5 e `amd64` per PC/Mini-PC x86_64).
-- **Scelta dell'eseguibile** direttamente da interfaccia grafica (`knxgate_x`, `knxgate_y`, `knxgate_z`).
+- **Scelta dell'eseguibile** direttamente da interfaccia grafica (`knxgate_x`, `knxgate_y`).
 - **Rilevamento automatico delle porte seriali** (supporta sia la seriale GPIO `/dev/ttyAMA0` sia gli adattatori USB-Seriale).
 - **Console Web integrata (Ingress)** per ispezionare i log dal vivo e lanciare i tool interattivi (`knxmonitor`, `knxdiscover`, `knxlog`) senza dover configurare SSH esterni.
 - **Gestione persistente di `knxconfig`** direttamente nella cartella `/config` di Home Assistant.
@@ -40,7 +40,7 @@ Prima di avviare l'applicazione, apri la scheda **Configurazione** e imposta:
 
 | Parametro | Descrizione | Valore predefinito |
 | :--- | :--- | :--- |
-| **Eseguibile Gateway** | Binario da avviare (`knxgate_x`, `knxgate_y` o `knxgate_z`). | `knxgate_x` |
+| **Eseguibile Gateway** | Binario da avviare (`knxgate_x`, `knxgate_y`). | `knxgate_x` |
 | **Porta Seriale KNX** | Seleziona dal menu a tendina la porta GPIO (`/dev/ttyAMA0`) o USB collegata al bus. | `/dev/ttyAMA0` |
 | **Broker MQTT** | Indirizzo e porta del server Mosquitto. | `core-mosquitto:1883` |
 | **Utente MQTT** | Username di Home Assistant (o utente dedicato) per l'autenticazione MQTT. | *(vuoto)* |

@@ -29,7 +29,7 @@ options:
   password: ""
   parametri_extra: ""
 schema:
-  eseguibile: "list(dummy|knxgate_x|knxgate_y|knxgate_z)"
+  eseguibile: "list(dummy|knxgate_x|knxgate_y)"
   porta_seriale: "device(subsystem=tty)"
   broker: "str"
   utente: "str?"
