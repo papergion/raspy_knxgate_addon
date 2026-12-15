@@ -50,6 +50,10 @@ alias knx-log='tail -n 30 -f /tmp/knxgate.log'
 echo "=========================================================="
 echo " Console Web Raspy KNXGate (Cartella: /config)"
 echo " Porta configurata: $KNX_PORT | Modalità: $KNX_EXE"
+
+PORTS_FOUND=$(ls /dev/ttyAMA* /dev/ttyUSB* /dev/ttyACM* /dev/ttyS* 2>/dev/null | tr '\n' ' ')
+echo " Porte seriali rilevate: ${PORTS_FOUND:-Nessuna porta trovata}"
+
 if [ "$KNX_EXE" = "dummy" ]; then
   echo " Modalità TEST (dummy): porta $KNX_PORT libera."
   echo " Esempi: knxmonitor -N$KNX_PORT  |  knxlog -N$KNX_PORT"
