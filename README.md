@@ -6,6 +6,17 @@ I binari C++ utilizzati da questa app provengono dal repository [papergion/raspy
 
 ---
 
+## 🤖 Assistente AI per Configurazione e Supporto
+
+Hai dubbi sull'installazione dell'add-on, sull'abilitazione della seriale GPIO su Raspberry Pi o sulla creazione del file `knxconfig`? 
+Puoi interrogare direttamente tutta la documentazione tecnica e i manuali PDF tramite l'assistente AI dedicato:
+
+👉 **[Apri l'Assistente AI (Gemini Notebook)](https://notebook.google.com/notebook/8f03fdfa-4133-4961-a319-6980f991143d)**
+
+*(Nota: l'assistente risponde basandosi esclusivamente sui manuali e sulle guide ufficiali del progetto. È richiesto un account Google gratuito per l'accesso).*
+
+---
+
 ## Caratteristiche principali
 
 - **Esecuzione nativa in Home Assistant OS** (architetture `aarch64` per Raspberry Pi 3/4/5 e `amd64` per PC/Mini-PC x86_64).
